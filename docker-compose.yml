@@ -1,0 +1,27 @@
+services:
+  stuserver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stuserver
+    restart: unless-stopped
+    expose:
+      - "8080"
+    ports:
+      - "${STUSERVER_PORT:-0}:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8080
+      WEBSITES_REGISTRY_PATH: /data/websites.json
+      STATIC_ASSETS_PATH: /app/static
+      NPM_API_URL: ${NPM_API_URL:-}
+      NPM_IDENTITY: ${NPM_IDENTITY:-}
+      NPM_SECRET: ${NPM_SECRET:-}
+    volumes:
+      - ./data:/data:ro
+      - ./static:/app/static:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

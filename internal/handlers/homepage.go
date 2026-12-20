@@ -29,13 +29,13 @@ type PageData struct {
 }
 
 type Handler struct {
-	registry    *registry.Cache
+	registry    registry.Source
 	template    *template.Template
 	static      http.Handler
 	staticFiles fs.FS
 }
 
-func NewMux(cache *registry.Cache, assets embed.FS, dynamicAssetsPath string) (http.Handler, error) {
+func NewMux(source registry.Source, assets embed.FS, dynamicAssetsPath string) (http.Handler, error) {
 	embeddedStatic, err := fs.Sub(assets, "static")
 	if err != nil {
 		return nil, fmt.Errorf("open embedded static files: %w", err)
@@ -53,7 +53,7 @@ func NewMux(cache *registry.Cache, assets embed.FS, dynamicAssetsPath string) (h
 	}
 
 	handler := &Handler{
-		registry:    cache,
+		registry:    source,
 		template:    templates,
 		staticFiles: staticFS,
 		static: http.StripPrefix("/static/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

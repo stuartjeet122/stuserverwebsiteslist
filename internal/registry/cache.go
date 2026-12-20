@@ -26,6 +26,10 @@ type Cache struct {
 	checked bool
 }
 
+type Source interface {
+	Get() Registry
+}
+
 func NewCache(path string, logger *slog.Logger) *Cache {
 	if logger == nil {
 		logger = slog.Default()

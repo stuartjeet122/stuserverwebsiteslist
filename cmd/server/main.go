@@ -26,9 +26,19 @@ func main() {
 		os.Exit(1)
 	}
 
-	cache := registry.NewCache(cfg.RegistryPath, logger)
-	cache.Get()
-	mux, err := handlers.NewMux(cache, stuserver.Files, cfg.StaticAssetsPath)
+	var source registry.Source
+	if cfg.NPMAPIURL != "" {
+		npmCache, err := registry.NewNPMCache(cfg.NPMAPIURL, cfg.NPMIdentity, cfg.NPMSecret, logger)
+		if err != nil {
+			logger.Error("initialize Nginx Proxy Manager client", "error", err)
+			os.Exit(1)
+		}
+		source = npmCache
+	} else {
+		source = registry.NewCache(cfg.RegistryPath, logger)
+	}
+	source.Get()
+	mux, err := handlers.NewMux(source, stuserver.Files, cfg.StaticAssetsPath)
 	if err != nil {
 		logger.Error("initialize handlers", "error", err)
 		os.Exit(1)
