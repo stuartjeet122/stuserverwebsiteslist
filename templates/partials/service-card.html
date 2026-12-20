@@ -2,10 +2,9 @@
 <article class="service-card {{if eq .Type "api"}}api-card{{end}}" data-service-card data-type="{{.Type}}" data-category="{{.Category}}" data-featured="{{.Featured}}" data-search="{{.Name}} {{.Description}} {{.Category}} {{range .Tags}}{{.}} {{end}}" {{if and (eq .Type "website") .URL}}data-open-url="{{.URL}}"{{end}}>
   {{if eq .Type "website"}}
   <div class="preview-wrap">
-    <div class="preview-link">
-      {{if .PreviewImage}}<img class="preview-image" src="{{assetPath .PreviewImage}}" alt="{{.Name}} website preview" loading="lazy" decoding="async" width="640" height="360">{{else}}<div class="placeholder-art" aria-hidden="true"><span class="placeholder-orb"></span><span class="placeholder-star">✳</span><span class="placeholder-wordmark">A place<br>to explore<span>.</span></span><span class="placeholder-lines"></span></div>{{end}}
+    <div class="preview-link" aria-hidden="true">
+      {{if .PreviewImage}}<img class="preview-image" src="{{assetPath .PreviewImage}}" alt="" loading="lazy" decoding="async" width="640" height="360">{{else if .URL}}<iframe class="preview-frame" src="{{safeURL .URL}}" title="{{.Name}} website preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy" tabindex="-1"></iframe>{{else}}<div class="placeholder-art"><span class="placeholder-orb"></span><span class="placeholder-star">✳</span><span class="placeholder-wordmark">A place<br>to explore<span>.</span></span><span class="placeholder-lines"></span></div>{{end}}
     </div>
-    {{if .URL}}<div class="preview-overlay"><button class="live-preview-trigger" type="button" data-preview-url="{{.URL}}" data-preview-name="{{.Name}}" aria-label="Preview {{.Name}} website">Preview site <span aria-hidden="true">↗</span></button></div>{{end}}
     <span class="preview-type">WEBSITE</span>
     {{if .Featured}}<span class="preview-featured"><span aria-hidden="true">✦</span> FEATURED</span>{{end}}
   </div>

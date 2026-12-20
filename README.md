@@ -76,11 +76,11 @@ Set `NPM_API_URL`, `NPM_IDENTITY` and `NPM_SECRET` to discover websites from Ngi
 
 The directory requests the NPM API token and enabled proxy hosts, then lists each valid domain name as a website. Cards show whether a host is enabled in NPM and its HTTPS/redirect configuration. HTTPS is used when the host has a certificate or forces SSL; otherwise HTTP is used. Results refresh every 30 seconds. If NPM is temporarily unavailable, the last successfully loaded list remains available. The application does not need Node.js/npm.
 
-Each website card has a **Preview site** action that opens the live page in a sandboxed frame; use **Open site** if the website blocks embedding or does not render correctly in the preview. NPM reports whether a proxy host is enabled, but does not report whether the site is currently reachable, so the enabled label is not an uptime check.
+Website cards show a lazy-loaded live page preview in the image area when no saved preview image is configured. Some sites block iframe embedding, in which case the preview may be blank; **Open site** remains available. NPM reports whether a proxy host is enabled, but does not report whether the site is currently reachable, so the enabled label is not an uptime check.
 
 Only visible proxy hosts of supported types are rendered. HTTP(S) links and local static asset paths are validated before output.
 
-Place Cockpit-managed preview images in `static/previews/` and icons in `static/icons/` (or the configured `STATIC_ASSETS_PATH`). These files are served read-only at runtime. Embedded CSS, JavaScript and default icons remain available as fallbacks. Asset paths are relative to the static directory, for example `/previews/my-site.webp` and `/icons/my-site.svg`. Supported preview formats are WebP, PNG and JPEG, plus SVG placeholders.
+Place Cockpit-managed preview images in `static/previews/` and icons in `static/icons/` (or the configured `STATIC_ASSETS_PATH`). These files are served read-only at runtime. A saved preview image takes precedence over a live iframe preview; embedded CSS, JavaScript and default icons remain available as fallbacks. Asset paths are relative to the static directory, for example `/previews/my-site.webp` and `/icons/my-site.svg`. Supported preview formats are WebP, PNG and JPEG, plus SVG placeholders.
 
 ## Deployment
 

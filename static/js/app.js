@@ -134,29 +134,6 @@
     });
   });
 
-  const dialog = document.querySelector("#preview-dialog");
-  const dialogFrame = dialog?.querySelector(".dialog-frame");
-  const dialogTitle = dialog?.querySelector("#preview-title");
-  const dialogLink = dialog?.querySelector(".dialog-open");
-  document.querySelectorAll(".live-preview-trigger").forEach((trigger) => {
-    if (!dialog || !dialogFrame || !dialogTitle || !dialogLink) return;
-    trigger.addEventListener("click", () => {
-      const previewUrl = trigger.dataset.previewUrl;
-      if (!previewUrl) return;
-      const previewName = trigger.dataset.previewName || "Website";
-      dialogTitle.textContent = previewName;
-      dialogFrame.title = `${previewName} live website preview`;
-      dialogFrame.src = previewUrl;
-      dialogLink.href = previewUrl;
-      dialog.showModal();
-    });
-  });
-  dialog?.querySelector(".dialog-close")?.addEventListener("click", () => dialog.close());
-  dialog?.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog?.addEventListener("close", () => dialogFrame?.removeAttribute("src"));
-
   const initialType = window.location.hash === "#apis" ? "api" : "website";
   const initialTab = typeTabs.find((tab) => tab.dataset.typeFilter === initialType);
   if (initialTab) {

@@ -98,15 +98,19 @@ func TestHomepageEscapesRegistryTextAndHealthRoute(t *testing.T) {
 		t.Fatal("unescaped registry script was rendered")
 	}
 	for _, expected := range []string{
-		`data-preview-url="https://example.com"`,
+		`<iframe class="preview-frame" src="https://example.com"`,
 		`Enabled on NPM`,
 		`>HTTPS</span>`,
 		`sandbox="allow-scripts allow-forms"`,
+		`loading="lazy" tabindex="-1"`,
 		`frame-src http: https:`,
 	} {
 		if !strings.Contains(homepage.Body.String()+homepage.Header().Get("Content-Security-Policy"), expected) {
 			t.Errorf("homepage is missing preview or NPM metadata %q", expected)
 		}
+	}
+	if strings.Contains(homepage.Body.String(), "Preview site") || strings.Contains(homepage.Body.String(), `id="preview-dialog"`) {
+		t.Fatal("homepage still renders the click-to-preview control")
 	}
 
 	health := httptest.NewRecorder()
@@ -164,6 +168,9 @@ func TestRuntimePreviewAssetsAreServedFromConfiguredDirectory(t *testing.T) {
 	mux.ServeHTTP(homepage, httptest.NewRequest(http.MethodGet, "/", nil))
 	if !strings.Contains(homepage.Body.String(), `src="/static/previews/cockpit.webp"`) {
 		t.Fatal("configured preview image was not rendered")
+	}
+	if strings.Contains(homepage.Body.String(), `class="preview-frame"`) {
+		t.Fatal("live preview iframe replaced the configured preview image")
 	}
 
 	preview := httptest.NewRecorder()
