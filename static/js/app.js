@@ -6,7 +6,7 @@
 
   const search = document.querySelector("#service-search");
   const clearSearch = document.querySelector(".clear-search");
-  const categoryButtons = [...document.querySelectorAll("[data-category]")];
+  const categoryButtons = [...document.querySelectorAll(".category-chip[data-category]")];
   const featuredToggle = document.querySelector("[data-featured-filter]");
   const cards = [...document.querySelectorAll("[data-service-card]")];
   const sections = [...document.querySelectorAll(".service-section")];
@@ -50,6 +50,7 @@
       const category = button.dataset.category || "";
       button.hidden = Boolean(category) && !categoryCounts.has(category);
       button.classList.toggle("is-selected", category === activeCategory);
+      button.setAttribute("aria-pressed", String(category === activeCategory));
     });
     if (noResults) noResults.hidden = visibleCount > 0 || cards.every((card) => card.dataset.type !== activeType);
     if (clearSearch) clearSearch.hidden = !search?.value;
@@ -74,8 +75,7 @@
       typeTabs.forEach((item) => {
         const selected = item === tab;
         item.classList.toggle("is-active", selected);
-        if (selected) item.setAttribute("aria-current", "page");
-        else item.removeAttribute("aria-current");
+        item.setAttribute("aria-pressed", String(selected));
       });
       activeCategory = "";
       featuredOnly = false;
@@ -135,20 +135,19 @@
   });
 
   const dialog = document.querySelector("#preview-dialog");
-  const dialogImage = dialog?.querySelector(".dialog-image");
+  const dialogFrame = dialog?.querySelector(".dialog-frame");
   const dialogTitle = dialog?.querySelector("#preview-title");
-  const dialogDescription = dialog?.querySelector(".dialog-description");
   const dialogLink = dialog?.querySelector(".dialog-open");
-  document.querySelectorAll(".preview-modal-trigger").forEach((trigger) => {
-    const card = trigger.closest("[data-service-card]");
-    const image = card?.querySelector(".preview-image");
-    if (!card || !image || !dialog) return;
+  document.querySelectorAll(".live-preview-trigger").forEach((trigger) => {
+    if (!dialog || !dialogFrame || !dialogTitle || !dialogLink) return;
     trigger.addEventListener("click", () => {
-      dialogImage.src = image.src;
-      dialogImage.alt = image.alt;
-      dialogTitle.textContent = card.querySelector("h3")?.textContent || "";
-      dialogDescription.textContent = card.querySelector(".card-description")?.textContent || "";
-      dialogLink.href = card.dataset.openUrl || card.querySelector(".preview-link")?.href || "#";
+      const previewUrl = trigger.dataset.previewUrl;
+      if (!previewUrl) return;
+      const previewName = trigger.dataset.previewName || "Website";
+      dialogTitle.textContent = previewName;
+      dialogFrame.title = `${previewName} live website preview`;
+      dialogFrame.src = previewUrl;
+      dialogLink.href = previewUrl;
       dialog.showModal();
     });
   });
@@ -156,9 +155,7 @@
   dialog?.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  dialog?.addEventListener("close", () => {
-    if (dialogImage) dialogImage.src = "";
-  });
+  dialog?.addEventListener("close", () => dialogFrame?.removeAttribute("src"));
 
   const initialType = window.location.hash === "#apis" ? "api" : "website";
   const initialTab = typeTabs.find((tab) => tab.dataset.typeFilter === initialType);
@@ -167,8 +164,7 @@
     typeTabs.forEach((tab) => {
       const selected = tab === initialTab;
       tab.classList.toggle("is-active", selected);
-      if (selected) tab.setAttribute("aria-current", "page");
-      else tab.removeAttribute("aria-current");
+      tab.setAttribute("aria-pressed", String(selected));
     });
   }
   applyFilters();

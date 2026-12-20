@@ -1,73 +1,112 @@
 {{define "content"}}
-<div class="directory shell" id="directory">
-  <div class="directory-heading">
-    <div>
-      <p class="eyebrow"><span class="online-dot" aria-hidden="true"></span> PUBLIC DIRECTORY</p>
-      <h1>Find a service</h1>
-      <p class="heading-description">Websites and tools hosted on Stuserver.</p>
-    </div>
-    <span class="total-count">{{.TotalCount}} {{if eq .TotalCount 1}}service{{else}}services{{end}}</span>
-  </div>
-
-  <div class="directory-controls">
-    <label class="search-box">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
-      <span class="sr-only">Search services</span>
-      <input id="service-search" type="search" placeholder="Search by name, category, or keyword" autocomplete="off">
-      <button class="clear-search" type="button" aria-label="Clear search" hidden>×</button>
-      <kbd>/</kbd>
-    </label>
-
-    <nav class="directory-tabs" aria-label="Service type">
-      <a class="directory-tab is-active" href="#websites" data-type-filter="website" aria-current="page">
-        Websites <span class="tab-count">{{.WebsiteCount}}</span>
-      </a>
-      <a class="directory-tab" href="#apis" data-type-filter="api">
-        APIs <span class="tab-count">{{.APICount}}</span>
-      </a>
-    </nav>
-
-    <div class="filter-row">
-      <div class="category-chips" aria-label="Filter by category">
-        <button class="category-chip is-selected" type="button" data-category="">All categories</button>
-        {{range .Categories}}<button class="category-chip" type="button" data-category="{{.}}">{{.}}</button>{{end}}
+<main class="page-content">
+  <section class="hero shell" aria-labelledby="page-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> YOUR SELF-HOSTED UNIVERSE</p>
+      <h1 id="page-title">Everything you run,<br><span>one click away.</span></h1>
+      <p class="hero-description">A home for the websites, tools, and APIs running on my server. Find something useful and make yourself at home.</p>
+      <a class="hero-cta" href="#directory-browser">Explore the directory <span aria-hidden="true">↓</span></a>
+      <div class="hero-social-proof">
+        <span class="hero-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4.5 7v5.5c0 4.2 3.2 7.5 7.5 8.5 4.3-1 7.5-4.3 7.5-8.5V7L12 3Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>Thoughtfully hosted, <strong>open to explore.</strong></span>
       </div>
-      {{if .Featured}}
-      <button class="featured-filter" type="button" aria-pressed="false" data-featured-filter>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path></svg>
-        Featured
-      </button>
-      {{end}}
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="hero-glow"></div>
+      <div class="server-card">
+        <div class="server-card-top"><span class="server-card-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="6" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="14" width="16" height="6" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 7h.01M8 17h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M12 7h4M12 17h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="server-card-label">YOUR SERVER</span><span class="server-status"><i></i>READY</span></div>
+        <div class="server-card-divider"></div>
+        <div class="server-card-bottom"><span class="server-card-caption">A growing collection</span><span class="server-card-count">{{.TotalCount}} <small>{{if eq .TotalCount 1}}service{{else}}services{{end}}</small></span></div>
+        <div class="server-activity"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="float-chip float-chip-web"><span class="float-chip-icon">W</span><span><strong>{{.WebsiteCount}}</strong> websites</span><span class="float-chip-dot"></span></div>
+      <div class="float-chip float-chip-api"><span class="float-chip-icon">{ }</span><span><strong>{{.APICount}}</strong> APIs</span><span class="float-chip-dot"></span></div>
+      <span class="hero-sparkle sparkle-one">✳</span><span class="hero-sparkle sparkle-two">✳</span>
+    </div>
+  </section>
+
+  <div class="directory shell" id="directory">
+    <div class="directory-intro" id="directory-browser">
+      <div>
+        <p class="eyebrow directory-eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> THE COLLECTION</p>
+        <h2>Explore the directory<span class="heading-period">.</span></h2>
+        <p>Pick a starting point. Your next favorite thing might be here.</p>
+      </div>
+      <span class="total-count"><span class="count-pulse" aria-hidden="true"></span>{{.TotalCount}} {{if eq .TotalCount 1}}service{{else}}services{{end}} and counting</span>
+    </div>
+
+    <div class="directory-controls">
+      <div class="browse-toolbar">
+        <div class="directory-tabs" role="group" aria-label="Filter by service type">
+          <button class="directory-tab is-active" type="button" data-type-filter="website" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M3.5 9h17M8 6.8h.01M6.3 6.8h.01"></path></svg>
+            Websites <span class="tab-count">{{.WebsiteCount}}</span>
+          </button>
+          <button class="directory-tab" type="button" data-type-filter="api" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"></path></svg>
+            APIs <span class="tab-count">{{.APICount}}</span>
+          </button>
+        </div>
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <span class="sr-only">Search services</span>
+          <input id="service-search" type="search" placeholder="Search services..." autocomplete="off" aria-controls="service-results">
+          <button class="clear-search" type="button" aria-label="Clear search" hidden>×</button>
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
+
+      <div class="filter-row">
+        <div class="category-chips" role="group" aria-label="Filter by category">
+          <button class="category-chip is-selected" type="button" data-category="" aria-pressed="true">All categories</button>
+          {{range .Categories}}<button class="category-chip" type="button" data-category="{{.}}" aria-pressed="false">{{.}}</button>{{end}}
+        </div>
+        {{if .Featured}}
+        <button class="featured-filter" type="button" aria-pressed="false" data-featured-filter>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path></svg>
+          Featured
+        </button>
+        {{end}}
+      </div>
+    </div>
+
+    <div id="service-results">
+      <section class="service-section" id="websites" aria-labelledby="websites-title">
+        <div class="section-heading">
+          <div><h3 id="websites-title">Websites</h3><p>Ideas and projects from this little corner of the web.</p></div>
+          <span class="section-count" data-visible-count="website" role="status" aria-live="polite">{{.WebsiteCount}}</span>
+        </div>
+        {{if .Websites}}<div class="card-grid">
+          {{range .Websites}}{{template "service-card" .}}{{end}}
+        </div>{{else}}<div class="empty-state"><span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M3.5 9h17"></path></svg></span><h4>Something good is brewing.</h4><p>Websites will show up here when they’re ready.</p></div>{{end}}
+      </section>
+
+      <section class="service-section" id="apis" aria-labelledby="apis-title" hidden>
+        <div class="section-heading">
+          <div><h3 id="apis-title">APIs</h3><p>Building blocks and data, ready to connect.</p></div>
+          <span class="section-count" data-visible-count="api" role="status" aria-live="polite">{{.APICount}}</span>
+        </div>
+        {{if .APIs}}<div class="card-grid api-grid">
+          {{range .APIs}}{{template "service-card" .}}{{end}}
+        </div>{{else}}<div class="empty-state"><span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"></path></svg></span><h4>APIs are on the way.</h4><p>When they’re ready, you’ll find them right here.</p></div>{{end}}
+      </section>
+    </div>
+
+    <div class="no-results" id="no-results" role="status" hidden>
+      <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg></span><h4>No matches this time.</h4><p>Try another search or clear your filters to see everything.</p>
+      <button class="button button-secondary" type="button" data-reset-filters>Clear filters</button>
     </div>
   </div>
 
-  <section class="service-section" id="websites" aria-labelledby="websites-title">
-    <div class="section-heading">
-      <h2 id="websites-title">Websites <span class="section-count" data-visible-count="website">{{.WebsiteCount}}</span></h2>
-    </div>
-    {{if .Websites}}<div class="card-grid">
-      {{range .Websites}}{{template "service-card" .}}{{end}}
-    </div>{{else}}<div class="empty-state"><span class="empty-icon">⌘</span><h3>No websites yet</h3><p>Websites will appear here when they are added to the directory.</p></div>{{end}}
-  </section>
-
-  <section class="service-section" id="apis" aria-labelledby="apis-title">
-    <div class="section-heading">
-      <h2 id="apis-title">APIs <span class="section-count" data-visible-count="api">{{.APICount}}</span></h2>
-    </div>
-    {{if .APIs}}<div class="card-grid api-grid">
-      {{range .APIs}}{{template "service-card" .}}{{end}}
-    </div>{{else}}<div class="empty-state"><span class="empty-icon">{ }</span><h3>No APIs yet</h3><p>Available APIs will appear here with their documentation.</p></div>{{end}}
-  </section>
-
-  <div class="no-results" id="no-results" hidden>
-    <span class="empty-icon">⌕</span><h3>No matching services</h3><p>Try another search or clear the filters.</p>
-    <button class="button button-secondary" type="button" data-reset-filters>Clear filters</button>
-  </div>
-</div>
-
-<dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
-  <button class="dialog-close" type="button" aria-label="Close preview">×</button>
-  <img class="dialog-image" src="" alt="">
-  <div class="dialog-content"><div><p class="eyebrow">WEBSITE PREVIEW</p><h2 id="preview-title"></h2><p class="dialog-description"></p></div><a class="button button-primary dialog-open" href="" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a></div>
-</dialog>
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <div class="preview-dialog-header"><div><p class="eyebrow">LIVE WEBSITE PREVIEW</p><h2 id="preview-title"></h2></div><button class="dialog-close" type="button" aria-label="Close preview">×</button></div>
+    <iframe class="dialog-frame" title="" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" loading="lazy"></iframe>
+    <div class="dialog-content"><p class="preview-note">If the preview is blank, this website may block embedding. Open it directly instead.</p><a class="button button-primary dialog-open" href="" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a></div>
+  </dialog>
+</main>
 {{end}}

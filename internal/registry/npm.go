@@ -172,15 +172,23 @@ func registryFromNPMHosts(hosts []npmProxyHost) Registry {
 			if !validNPMDomain(domain) {
 				continue
 			}
+			tags := make([]string, 0, 2)
+			if scheme == "https" {
+				tags = append(tags, "HTTPS")
+			}
+			if host.SSLForced {
+				tags = append(tags, "HTTPS redirect")
+			}
 			result.Websites = append(result.Websites, Entry{
 				ID:          fmt.Sprintf("npm-proxy-%d-%d", host.ID, domainIndex),
 				Type:        "website",
 				Name:        domain,
 				Description: "Discovered from Nginx Proxy Manager.",
 				Category:    "Hosted websites",
+				Tags:        tags,
 				URL:         (&url.URL{Scheme: scheme, Host: domain}).String(),
 				Visible:     true,
-				Status:      "enabled",
+				Status:      "Enabled on NPM",
 				Order:       len(result.Websites) + 1,
 			})
 		}

@@ -75,7 +75,7 @@ func TestPageDataCountsOnlyVisibleRegistryEntries(t *testing.T) {
 
 func TestHomepageEscapesRegistryTextAndHealthRoute(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "websites.json")
-	content := `{"websites":[{"id":"test","type":"website","name":"<script>alert(1)</script>","description":"safe","visible":true}]}`
+	content := `{"websites":[{"id":"test","type":"website","name":"<script>alert(1)</script>","description":"safe","url":"https://example.com","tags":["HTTPS"],"status":"Enabled on NPM","visible":true}]}`
 	if err := os.WriteFile(path, []byte(content), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -94,6 +94,17 @@ func TestHomepageEscapesRegistryTextAndHealthRoute(t *testing.T) {
 	}
 	if strings.Contains(homepage.Body.String(), "<script>alert(1)</script>") {
 		t.Fatal("unescaped registry script was rendered")
+	}
+	for _, expected := range []string{
+		`data-preview-url="https://example.com"`,
+		`Enabled on NPM`,
+		`>HTTPS</span>`,
+		`sandbox="allow-scripts allow-forms"`,
+		`frame-src http: https:`,
+	} {
+		if !strings.Contains(homepage.Body.String()+homepage.Header().Get("Content-Security-Policy"), expected) {
+			t.Errorf("homepage is missing preview or NPM metadata %q", expected)
+		}
 	}
 
 	health := httptest.NewRecorder()

@@ -1,6 +1,6 @@
 # Stuserver
 
-A lightweight, server-rendered public directory for websites and APIs hosted on your personal server. It can discover websites from Nginx Proxy Manager or read a JSON registry; the separate Cockpit plugin remains responsible for maintaining the registry when that source is used.
+A lightweight, server-rendered public directory for websites and APIs hosted on your personal server. It discovers websites from Nginx Proxy Manager.
 
 ## Requirements
 
@@ -10,11 +10,13 @@ A lightweight, server-rendered public directory for websites and APIs hosted on 
 ## Run locally
 
 ```sh
-cp data/websites.example.json data/websites.json
-WEBSITES_REGISTRY_PATH=./data/websites.json go run ./cmd/server
+NPM_API_URL=http://127.0.0.1:81 \
+NPM_IDENTITY=admin@example.com \
+NPM_SECRET=your-secret \
+go run ./cmd/server
 ```
 
-Open `http://127.0.0.1:8080`. `HOST`, `PORT`, `WEBSITES_REGISTRY_PATH` and `STATIC_ASSETS_PATH` can be set through the environment. Defaults are `127.0.0.1`, `8080`, `/home/stuserver/data/websites.json` and `static`.
+Open `http://127.0.0.1:8080`. `HOST`, `PORT`, `STATIC_ASSETS_PATH`, `NPM_API_URL`, `NPM_IDENTITY` and `NPM_SECRET` can be set through the environment. NPM settings are required.
 
 Build a standalone executable:
 
@@ -31,11 +33,7 @@ Build and start the container:
 docker compose up -d --build
 ```
 
-Open `http://127.0.0.1:8080`. The compose configuration mounts `data/` and `static/` read-only and uses `data/websites.json` for the registry. Copy the example registry before starting:
-
-```sh
-cp data/websites.example.json data/websites.json
-```
+Open `http://127.0.0.1:8080`. The compose configuration mounts `static/` read-only and requires Nginx Proxy Manager credentials.
 
 By default, Docker chooses the next available host port. Set `STUSERVER_PORT` to a specific port to publish on a fixed address instead, for example `STUSERVER_PORT=8081 docker compose up -d`. Nginx Proxy Manager discovery can be configured through `.env`:
 
@@ -63,42 +61,38 @@ Configure the stack environment variables. Set `STUSERVER_PORT=0` to let Docker 
 
 ```env
 STUSERVER_PORT=0
-NPM_API_URL=
-NPM_IDENTITY=
-NPM_SECRET=
+NPM_API_URL=http://npm:81
+NPM_IDENTITY=admin@example.com
+NPM_SECRET=your-secret
 ```
 
 Then deploy the stack. Docker chooses the published host port when `STUSERVER_PORT=0`; check **Portainer > Containers > stuserver > Published Ports** for the assigned URL. The application remains exposed internally on port `8080` for reverse proxies or Docker networks.
 
-When deploying through Portainer, upload or create the repository so `./data` and `./static` are available at the stack's deployment location. To use Nginx Proxy Manager discovery, set `NPM_API_URL` to an address reachable from this container and provide all three NPM variables.
+When deploying through Portainer, upload or create the repository so `./static` is available at the stack's deployment location. Set `NPM_API_URL` to an address reachable from this container and provide all three NPM variables.
 
 ## Nginx Proxy Manager discovery
 
-Set `NPM_API_URL`, `NPM_IDENTITY` and `NPM_SECRET` to discover websites from Nginx Proxy Manager. The URL is the NPM origin (for example `http://127.0.0.1:81`), and the identity and secret are the credentials used by its API. Use an address reachable from the Stuserver process; if NPM runs in a container, `127.0.0.1` may not point to it. Use HTTPS if the API is reached over an untrusted network. Keep the secret in the protected systemd environment file; do not commit it.
+Set `NPM_API_URL`, `NPM_IDENTITY` and `NPM_SECRET` to discover websites from Nginx Proxy Manager. The URL is the NPM origin (for example `http://127.0.0.1:81`), and the identity and secret are the credentials used by its API. All three variables are required. Use an address reachable from the Stuserver process; if NPM runs in a container, `127.0.0.1` may not point to it. Use HTTPS if the API is reached over an untrusted network. Keep the secret in the protected environment file; do not commit it.
 
-The directory requests the NPM API token and enabled proxy hosts, then lists each valid domain name as a website. HTTPS is used when the host has a certificate or forces SSL; otherwise HTTP is used. Results refresh every 30 seconds. If NPM is temporarily unavailable, the last successfully loaded list remains available. The application does not need Node.js/npm.
+The directory requests the NPM API token and enabled proxy hosts, then lists each valid domain name as a website. Cards show whether a host is enabled in NPM and its HTTPS/redirect configuration. HTTPS is used when the host has a certificate or forces SSL; otherwise HTTP is used. Results refresh every 30 seconds. If NPM is temporarily unavailable, the last successfully loaded list remains available. The application does not need Node.js/npm.
 
-When these three NPM settings are present, NPM is the website source instead of the JSON registry. Without them, the existing JSON registry remains available:
+Each website card has a **Preview site** action that opens the live page in a sandboxed frame; use **Open site** if the website blocks embedding or does not render correctly in the preview. NPM reports whether a proxy host is enabled, but does not report whether the site is currently reachable, so the enabled label is not an uptime check.
 
-## Registry
+Only visible proxy hosts of supported types are rendered. HTTP(S) links and local static asset paths are validated before output.
 
-Use [data/websites.example.json](data/websites.example.json) as the schema reference. The application reads the registry at startup and checks its file metadata on requests; when the modification time or size changes, it reloads and validates the JSON. If the file is temporarily missing or invalid, the last valid registry remains in use. If no valid file has been read yet, an empty directory is rendered.
-
-The public application never writes to the registry and has no management API. Only visible entries of supported types are rendered. HTTP(S) links and local static asset paths are validated before output.
-
-Place Cockpit-managed preview images in `static/previews/` and icons in `static/icons/` (or the configured `STATIC_ASSETS_PATH`). These files are served read-only at runtime, so adding a preview does not require rebuilding the executable. Embedded CSS, JavaScript and default icons remain available as fallbacks. Registry asset paths are relative to the static directory, for example `/previews/my-site.webp` and `/icons/my-site.svg`. Supported preview formats are WebP, PNG and JPEG, plus SVG placeholders. The optional `preview_url` is accepted as metadata but never fetched or embedded.
+Place Cockpit-managed preview images in `static/previews/` and icons in `static/icons/` (or the configured `STATIC_ASSETS_PATH`). These files are served read-only at runtime. Embedded CSS, JavaScript and default icons remain available as fallbacks. Asset paths are relative to the static directory, for example `/previews/my-site.webp` and `/icons/my-site.svg`. Supported preview formats are WebP, PNG and JPEG, plus SVG placeholders.
 
 ## Deployment
 
 1. Build on a compatible Linux system with `go build -o stuserver ./cmd/server`.
 2. Install the executable under `/opt/stuserver/stuserver` and create `/opt/stuserver/static/previews` and `/opt/stuserver/static/icons` for Cockpit-managed assets. CSS, JavaScript and default icons are embedded in the executable.
-3. Create a dedicated `stuserver` user and group. Grant it read access to the registry (when using that source) and static assets, with no write access.
-4. Install `deploy/stuserver.service` to `/etc/systemd/system/stuserver.service`. Adjust paths and permissions if your registry is elsewhere.
-5. Configure environment variables in `/etc/stuserver/stuserver.env` (example: [.env.example](.env.example)). For automatic discovery, set the three NPM variables and restrict the file so only the service administrator can read it.
+3. Create a dedicated `stuserver` user and group. Grant it read access to static assets, with no write access.
+4. Install `deploy/stuserver.service` to `/etc/systemd/system/stuserver.service`.
+5. Configure environment variables in `/etc/stuserver/stuserver.env` (example: [.env.example](.env.example)). Set all three NPM variables and restrict the file so only the service administrator can read it.
 6. Enable the service with `systemctl enable --now stuserver`.
 7. In Nginx Proxy Manager, create a proxy host for the directory's public domain and forward it to the Stuserver service (for example, `127.0.0.1:8080`). The service also needs network access to the NPM API; `NPM_API_URL` commonly uses NPM's port 81. Use `deploy/nginx-stuserver.conf` only when configuring standalone Nginx instead. TLS and Cloudflare Tunnel remain managed by your existing infrastructure.
 
-The example service binds to localhost by default and has systemd hardening enabled. `ProtectHome=false` is required for the default registry under `/home`; Unix ownership and permissions should grant the service account read-only access to the data directory and registry file when using the JSON source.
+The example service binds to localhost by default and has systemd hardening enabled. Unix ownership and permissions should grant the service account read-only access to static assets.
 
 Routes:
 

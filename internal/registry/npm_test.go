@@ -37,7 +37,8 @@ func TestNPMCacheLoadsEnabledDomainsAndCachesResults(t *testing.T) {
 				{"id":1,"domain_names":["one.example.com","www.example.com"],"enabled":true,"ssl_forced":false,"certificate_id":7},
 				{"id":2,"domain_names":["disabled.example.com"],"enabled":false},
 				{"id":3,"domain_names":["plain.example.com"],"enabled":true,"ssl_forced":false,"certificate_id":0},
-				{"id":4,"domain_names":["*.example.com","bad/path"],"enabled":true}
+				{"id":4,"domain_names":["*.example.com","bad/path"],"enabled":true},
+				{"id":5,"domain_names":["forced.example.com"],"enabled":true,"ssl_forced":true}
 			]`))
 		default:
 			http.NotFound(w, r)
@@ -50,7 +51,7 @@ func TestNPMCacheLoadsEnabledDomainsAndCachesResults(t *testing.T) {
 		t.Fatal(err)
 	}
 	first := cache.Get()
-	if len(first.Websites) != 3 || len(first.APIs) != 0 {
+	if len(first.Websites) != 4 || len(first.APIs) != 0 {
 		t.Fatalf("unexpected discovered sites: %#v", first)
 	}
 	want := []struct {
@@ -60,16 +61,29 @@ func TestNPMCacheLoadsEnabledDomainsAndCachesResults(t *testing.T) {
 		{"one.example.com", "https://one.example.com"},
 		{"www.example.com", "https://www.example.com"},
 		{"plain.example.com", "http://plain.example.com"},
+		{"forced.example.com", "https://forced.example.com"},
 	}
 	for i, expected := range want {
 		entry := first.Websites[i]
 		if entry.Name != expected.name || entry.URL != expected.url || entry.Type != "website" || !entry.Visible {
 			t.Errorf("website %d = %#v; want name %q and URL %q", i, entry, expected.name, expected.url)
 		}
+		if entry.Status != "Enabled on NPM" {
+			t.Errorf("website %d status = %q; want enabled-on-NPM status", i, entry.Status)
+		}
+		if i < 2 && (len(entry.Tags) != 1 || entry.Tags[0] != "HTTPS") {
+			t.Errorf("website %d tags = %#v; want HTTPS metadata", i, entry.Tags)
+		}
+		if i == 2 && len(entry.Tags) != 0 {
+			t.Errorf("plain HTTP website tags = %#v; want none", entry.Tags)
+		}
+		if i == 3 && (len(entry.Tags) != 2 || entry.Tags[0] != "HTTPS" || entry.Tags[1] != "HTTPS redirect") {
+			t.Errorf("HTTPS-forced website tags = %#v; want HTTPS metadata", entry.Tags)
+		}
 	}
 
 	second := cache.Get()
-	if len(second.Websites) != 3 || tokenRequests != 1 || hostRequests != 1 {
+	if len(second.Websites) != 4 || tokenRequests != 1 || hostRequests != 1 {
 		t.Fatalf("NPM results were not cached: websites=%d, token requests=%d, host requests=%d",
 			len(second.Websites), tokenRequests, hostRequests)
 	}

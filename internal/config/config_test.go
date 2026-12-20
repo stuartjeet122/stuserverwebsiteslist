@@ -8,7 +8,7 @@ import (
 func clearConfigEnv(t *testing.T) {
 	t.Helper()
 	for _, key := range []string{
-		"HOST", "PORT", "WEBSITES_REGISTRY_PATH", "STATIC_ASSETS_PATH",
+		"HOST", "PORT", "STATIC_ASSETS_PATH",
 		"NPM_API_URL", "NPM_IDENTITY", "NPM_SECRET",
 	} {
 		t.Setenv(key, "")
@@ -35,8 +35,17 @@ func TestLoadRejectsIncompleteNPMConfiguration(t *testing.T) {
 	t.Setenv("NPM_API_URL", "http://127.0.0.1:81")
 
 	_, err := Load()
-	if err == nil || !strings.Contains(err.Error(), "must all be set together") {
+	if err == nil || !strings.Contains(err.Error(), "must all be set") {
 		t.Fatalf("Load() error = %v; want incomplete NPM configuration error", err)
+	}
+}
+
+func TestLoadRequiresNPMConfiguration(t *testing.T) {
+	clearConfigEnv(t)
+
+	_, err := Load()
+	if err == nil || !strings.Contains(err.Error(), "must all be set") {
+		t.Fatalf("Load() error = %v; want required NPM configuration error", err)
 	}
 }
 
