@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
@@ -111,6 +113,31 @@ func TestHomepageEscapesRegistryTextAndHealthRoute(t *testing.T) {
 	mux.ServeHTTP(health, httptest.NewRequest(http.MethodGet, "/health", nil))
 	if health.Code != http.StatusOK || !strings.Contains(health.Body.String(), `"status":"ok"`) {
 		t.Fatalf("unexpected health response: %d %q", health.Code, health.Body.String())
+	}
+}
+
+func TestHomepageFingerprintsStaticAssetURLs(t *testing.T) {
+	mux, err := NewMux(registry.NewCache(filepath.Join(t.TempDir(), "websites.json"), nil), stuserver.Files, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	homepage := httptest.NewRecorder()
+	mux.ServeHTTP(homepage, httptest.NewRequest(http.MethodGet, "/", nil))
+	if homepage.Code != http.StatusOK {
+		t.Fatalf("homepage status = %d", homepage.Code)
+	}
+
+	for _, asset := range []string{"css/style.css", "js/app.js"} {
+		content, err := fs.ReadFile(stuserver.Files, "static/"+asset)
+		if err != nil {
+			t.Fatal(err)
+		}
+		digest := sha256.Sum256(content)
+		expectedURL := "/static/" + asset + "?v=" + hex.EncodeToString(digest[:8])
+		if !strings.Contains(homepage.Body.String(), expectedURL) {
+			t.Errorf("homepage does not reference fingerprinted asset URL %q", expectedURL)
+		}
 	}
 }
 

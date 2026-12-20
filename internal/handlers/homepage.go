@@ -1,7 +1,9 @@
 package handlers
 
 import (
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"html/template"
@@ -40,13 +42,18 @@ func NewMux(source registry.Source, assets embed.FS, dynamicAssetsPath string) (
 	if err != nil {
 		return nil, fmt.Errorf("open embedded static files: %w", err)
 	}
+	versions, err := staticAssetVersions(embeddedStatic)
+	if err != nil {
+		return nil, err
+	}
 	staticFS := assetOverlay{
 		embedded: embeddedStatic,
 		dynamic:  os.DirFS(dynamicAssetsPath),
 	}
 	templates, err := template.New("layout.html").Funcs(template.FuncMap{
-		"assetPath": safeAssetPath,
-		"safeURL":   safeExternalURL,
+		"assetPath":    safeAssetPath,
+		"assetVersion": func(name string) string { return versions[name] },
+		"safeURL":      safeExternalURL,
 	}).ParseFS(assets, "templates/*.html", "templates/partials/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse HTML templates: %w", err)
@@ -68,6 +75,19 @@ func NewMux(source registry.Source, assets embed.FS, dynamicAssetsPath string) (
 	mux.HandleFunc("/favicon.ico", handler.favicon)
 	mux.Handle("/static/", handler.static)
 	return securityHeaders(mux), nil
+}
+
+func staticAssetVersions(assets fs.FS) (map[string]string, error) {
+	versions := make(map[string]string, 2)
+	for _, name := range []string{"css/style.css", "js/app.js"} {
+		content, err := fs.ReadFile(assets, name)
+		if err != nil {
+			return nil, fmt.Errorf("read embedded asset %q for cache version: %w", name, err)
+		}
+		digest := sha256.Sum256(content)
+		versions[name] = hex.EncodeToString(digest[:8])
+	}
+	return versions, nil
 }
 
 func (h *Handler) homepage(w http.ResponseWriter, r *http.Request) {
